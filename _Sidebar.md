@@ -1,0 +1,7 @@
+## [Home](https://github.com/Crystal-Nest/cobweb/wiki)
+## [Getting started](https://github.com/Crystal-Nest/cobweb/wiki/Getting-started)
+* [Add as a dependency](https://github.com/Crystal-Nest/cobweb/wiki/Getting-started#add-as-a-dependency)
+## [Common API](https://github.com/Crystal-Nest/cobweb/wiki/Common-API)
+## [Fabric API](https://github.com/Crystal-Nest/cobweb/wiki/Fabric-API)
+## [NeoForge API](https://github.com/Crystal-Nest/cobweb/wiki/NeoForge-API)
+## [Forge API](https://github.com/Crystal-Nest/cobweb/wiki/Forge-API)
