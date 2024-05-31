@@ -1,0 +1,1 @@
+If you have any suggestions or questions about this wiki, please open an issue following the [Documentation enhancement template](https://github.com/Crystal-Nest/cobweb/issues/new?assignees=Crystal-Spider&labels=documentation%2Cmedium+priority&projects=&template=documentation_enhancement.yml).
