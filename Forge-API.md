@@ -1,1 +1,1 @@
-WIP
+Currently, Cobweb does not offer any Forge-specific features; everything is included in the common module!
