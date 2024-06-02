@@ -1,7 +1,5 @@
 ## Registering system
 
-WIP
-
 Forge and NeoForge offer systems to simplify the registration of game objects like items, blocks, entity types, etc.  
 Fabric lacks this functionality, so Cobweb aims to bridge this gap and provide feature parity.
 
@@ -30,7 +28,10 @@ Once you've setup your `RegisterProvider`, you can get a `Register` instance for
 The suggested convention is to create a `-Registry` class where you get the specific `Register` instance for the kind of objects you register there.  
 This helps keep your code base organized and decoupled.
 
-Below we provided an example for registering `Item`s, `ItemGroup`s (creative inventory tabs), and `EntityType`s.
+Below, we provided an example for registering `EntityType`s, its custom spawn egg, a custom `Item`, and a custom `CreativeModeTab`.
+
+<details>
+  <summary>EntityRegistry</summary>
 
 ```java
 public final class EntityRegistry {
@@ -51,6 +52,10 @@ public final class EntityRegistry {
   }
 }
 ```
+</details>
+
+<details>
+  <summary>ItemRegistry</summary>
 
 ```java
 public final class ItemRegistry {
@@ -59,9 +64,9 @@ public final class ItemRegistry {
    */
   private static final Register<Item> ITEM_REGISTER = ModLoader.REGISTER_PROVIDER.of(BuiltInRegistries.ITEM);
   /**
-   * Get the Register for ItemGroups.
+   * Get the Register for CreativeModeTabs.
    */
-  private static final Register<ItemGroup> GROUP_REGISTER = ModLoader.REGISTER_PROVIDER.of(BuiltInRegistries.ITEM_GROUP);
+  private static final Register<CreativeModeTab> TAB_REGISTER = ModLoader.REGISTER_PROVIDER.of(BuiltInRegistries.CREATIVE_MODE_TAB);
 
   /**
    * Create the singleton instance for your custom Item.
@@ -75,10 +80,10 @@ public final class ItemRegistry {
   /**
    * Create the singleton instance for your custom ItemGroup.
    */
-  public static final ItemGroup MY_GROUP = FabricItemGroup.builder()
+  public static final CreativeModeTab MY_TAB = FabricItemGroup.builder()
     .entries((features, output) -> {
       output.add(MY_ITEM);
-      output.add(MY_ITEM);
+      output.add(MY_ENTITY_EGG);
     })
     .build();
 
@@ -86,10 +91,12 @@ public final class ItemRegistry {
 
   public static void register() {
     ITEM_REGISTER.apply("item_id", MY_ITEM);
-    GROUP_REGISTER.apply("group_id", MY_GROUP);
+    TAB_REGISTER.apply("group_id", MY_TAB);
   }
 }
 ```
+</details>
+
 
 ```java
 // In your ModLoader class...
