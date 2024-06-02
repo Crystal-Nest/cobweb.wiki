@@ -28,7 +28,7 @@ Once you've setup your `RegisterProvider`, you can get a `Register` instance for
 The suggested convention is to create a `-Registry` class where you get the specific `Register` instance for the kind of objects you register there.  
 This helps keep your code base organized and decoupled.
 
-Below, we provided an example for registering `EntityType`s, its custom spawn egg, a custom `Item`, and a custom `CreativeModeTab`.
+Below, an example for registering `EntityType`s, its custom spawn egg, a custom `Item`, and a custom `CreativeModeTab`.
 
 <details>
   <summary>EntityRegistry</summary>
