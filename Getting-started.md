@@ -51,7 +51,7 @@ dependencies {
   }
   ```
 
-  ###### The NeoForge module is available starting from version 1.20.2 onward.
+  ###### The NeoForge module is available since version 1.20.2.
 </details>
 
 <details> 
@@ -64,7 +64,7 @@ dependencies {
   }
   ```
 
-  ###### The Forge module is unavailable starting from version 1.21.
+  ###### The Forge module is unavailable since version 1.21.
 </details>
 
 ### Declare Cobweb dependency
