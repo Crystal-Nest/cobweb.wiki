@@ -5,6 +5,7 @@ Cobweb is a versatile API designed to simplify the development process, ensuring
 While this API is primarily developed for our projects and will be continuously updated as we create new mods, we welcome suggestions for new features from the community.
 
 This Wiki is current as of version 1.0.0.  
-A working knowledge of Java and various mod loaders is required.
+A working knowledge of Java and various mod loaders is **required**.  
+The API is thoroughly documented with extensive Javadoc throughout the code.
 
 If you have any questions, feel free to open an [issue](https://github.com/Crystal-Nest/cobweb/issues/new?assignees=Crystal-Spider&labels=question%2Cmedium+priority&projects=&template=information_request.yml) or join our [Discord](https://discord.gg/BP6EdBfAmt)!
