@@ -6,6 +6,7 @@
 * [Unified Configuration System](https://github.com/Crystal-Nest/cobweb/wiki/Common-API#unified-configuration-system)
 * [In-game ID retrival](https://github.com/Crystal-Nest/cobweb/wiki/Common-API#in-game-id-retrival)
 * [Tool tiers](https://github.com/Crystal-Nest/cobweb/wiki/Common-API#tool-tiers)
+* [Platform model](https://github.com/Crystal-Nest/cobweb/wiki/Common-API#platform-model)
 ## [Fabric API](https://github.com/Crystal-Nest/cobweb/wiki/Fabric-API)
 * [Registering system](https://github.com/Crystal-Nest/cobweb/wiki/Fabric-API#registering-system)
 ## [NeoForge API](https://github.com/Crystal-Nest/cobweb/wiki/NeoForge-API)
