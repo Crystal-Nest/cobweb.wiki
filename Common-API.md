@@ -1,6 +1,47 @@
 ## Unified Registration System
 
-TODO
+Cobweb simplifies the process of registering custom game objects by allowing you to register them directly in the common module, eliminating the need to register them separately in each of your mod loader submodules.
+
+This system is designed to resemble the one provided by NeoForge. To use it, instantiate a register for each type of game object you want to register. This register will be unique to your mod. Then, use this register to add each of your custom game objects of that type. Unlike NeoForge, you don't need to register the register itself to the event bus, Cobweb handles this automatically when you instantiate your register!
+
+<details>
+  <summary>Registration example</summary>
+
+  ```java
+  public final class ItemRegistry {
+    // Cobweb provides a utility to get a register for items and a few others.
+    private static final CobwebRegister<Item> ITEMS = CobwebRegistry.ofItems(Constants.MOD_ID);
+
+    // Use the Item register above to register any item you need, in this example a new SwordItem.
+    public static final Supplier<SwordItem> CUSTOM_SWORD = ITEMS.register("custom_sword", () -> new SwordItem(Tiers.DIAMOND, 5, 0, new Item.Properties()));
+
+    public static void register() {
+      // Need to call this method in your CommonModLoader class to load this class.
+    }
+  }
+  ```
+  ```java
+  public final class EnchantmentRegistry {
+    // Get a register without a specific utility method.
+    private static final CobwebRegister<Enchantment> ENCHANTMENTS = CobwebRegistry.of(Registries.ENCHANTMENT, Constants.MOD_ID);
+
+    // Use the Enchantment register above to register any enchantment you need, in this example a new ProtectionEnchantment.
+    public static final Supplier<Enchantment> CUSTOM_ENCHANTMENT = ENCHANTMENTS.register("custom_enchantment", () -> new ProtectionEnchantment(Enchantment.Rarity.VERY_RARE, ProtectionEnchantment.Type.ALL, EquipmentSlot.OFFHAND));
+
+    public static void register() {
+      // Need to call this method in your CommonModLoader class to load this class.
+    }
+  }
+  ```
+  ```java
+  public final class CommonModLoader {
+    public static void init() {
+      ItemRegistry.register();
+      EnchantmentRegistry.register();
+    }
+  }
+  ```
+</details>
 
 ## Unified Configuration System
 
