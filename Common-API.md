@@ -1,4 +1,4 @@
-## Unified registering system
+## Unified Registering System
 
 TODO
 
