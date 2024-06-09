@@ -3,6 +3,8 @@
 Forge and NeoForge offer systems to simplify the registration of game objects like items, blocks, entity types, etc.  
 Fabric lacks this functionality, so Cobweb aims to bridge this gap and provide feature parity.
 
+###### If you're working in a multiloader environment, such as the one provided by our official [template](https://github.com/Crystal-Nest/cobweb-mod-template) or [generator](https://crystalnest.it/#/generator), we recommend using the [Unified Registration System](https://github.com/Crystal-Nest/cobweb/wiki/Common-API#unified-registration-system) instead of this Fabric-only system.
+
 ### `RegisterProvider`
 
 The RegisterProvider is the core of this system, as it allows you to create a Register instance for each different Minecraft `Registry`.
