@@ -3,6 +3,7 @@
 * [Add as a dependency](https://github.com/Crystal-Nest/cobweb/wiki/Getting-started#add-as-a-dependency)
 * [Add configuration capabilities](https://github.com/Crystal-Nest/cobweb/wiki/Getting-started#add-configuration-capabilities)
 ## [Common API](https://github.com/Crystal-Nest/cobweb/wiki/Common-API)
+* [Unified Registering System](https://github.com/Crystal-Nest/cobweb/wiki/Common-API#unified-registering-system)
 * [Unified Configuration System](https://github.com/Crystal-Nest/cobweb/wiki/Common-API#unified-configuration-system)
 * [In-game ID retrival](https://github.com/Crystal-Nest/cobweb/wiki/Common-API#in-game-id-retrival)
 * [Tool tiers](https://github.com/Crystal-Nest/cobweb/wiki/Common-API#tool-tiers)
