@@ -13,7 +13,7 @@ A simple configuration class looks like this:
 ```java
 import it.crystalnest.cobweb.api.config.CommonConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
-// Use the import below instead of the one above for 1.19.4 and lower.
+// Use the import below instead of the one above for 1.20.1 and lower.
 // import net.minecraftforge.common.ForgeConfigSpec;
 
 
