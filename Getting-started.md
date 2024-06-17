@@ -11,6 +11,7 @@ If that's not your case, fret not, below you can find the steps to follow to use
 In your root `build.gradle` add the following repository:
 ```groovy
 repositories {
+  maven { url = "https://jitpack.io" } // Required only for 1.18.2
   maven {
     name = "Crystal Nest"
     url = "https://maven.crystalnest.it"
