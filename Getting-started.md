@@ -18,6 +18,14 @@ repositories {
 }
 ```
 
+### Specify Cobweb version
+
+In your `gradle.properties` add this line:
+```groovy
+cobweb_version = 4.0.0
+```
+Make sure to point to the latest version.
+
 ### Import Cobweb common module
 
 In your common `build.gradle` add the following dependency:
@@ -26,7 +34,6 @@ dependencies {
   implementation "it.crystalnest:cobweb-common:${minecraft_version}-${cobweb_version}"
 }
 ```
-###### Most of Cobweb's utilities are contained within this module, so you may not need to add dependencies to other loader-specific modules. Review the features you require and add dependencies accordingly.
 
 ### Import Cobweb loader-specific modules
 
