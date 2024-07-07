@@ -114,6 +114,8 @@ To learn how to define your configuration values, refer to the [NeoForge configu
 
 ## Tool tiers
 
+### The Tool Tiers API is available only for Minecraft `< 1.21`, since Minecraft removed the concept of levels from tool tiers afterwards.
+
 Forge and NeoForge offer a tool tier API, but it lacks some utility methods. Fabric, on the other hand, doesn't have an API at all.  
 To address these gaps, Cobweb introduces the `TierUtils` utility class, which provides the lacking utility methods and allows handling tool tiers within the common module.
 * `NO_TIER`  
