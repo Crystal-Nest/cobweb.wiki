@@ -32,7 +32,7 @@ Make sure to point to the latest version.
 In your common `build.gradle` add the following dependency:
 ```groovy
 dependencies {
-  implementation "it.crystalnest:cobweb-common:${minecraft_version}-${cobweb_version}"
+  implementation "it.crystalnest:cobweb-common:$minecraft_version-$cobweb_version"
 }
 ```
 
@@ -44,7 +44,7 @@ dependencies {
   In your fabric `build.gradle` add the following dependency:
   ```groovy
   dependencies {
-    modImplementation "it.crystalnest:cobweb-fabric:${minecraft_version}-${cobweb_version}"
+    modImplementation "it.crystalnest:cobweb-fabric:$minecraft_version-$cobweb_version"
   }
   ```
 </details>
@@ -55,7 +55,7 @@ dependencies {
   In your neoforge `build.gradle` add the following dependency:
   ```groovy
   dependencies {
-    implementation "it.crystalnest:cobweb-neoforge:${minecraft_version}-${cobweb_version}"
+    implementation "it.crystalnest:cobweb-neoforge:$minecraft_version-$cobweb_version"
   }
   ```
 
@@ -68,7 +68,7 @@ dependencies {
   In your forge `build.gradle` add the following dependency:
   ```groovy
   dependencies {
-    implementation fg.deobf("it.crystalnest:cobweb-forge:${minecraft_version}-${cobweb_version}")
+    implementation fg.deobf("it.crystalnest:cobweb-forge:$minecraft_version-$cobweb_version")
   }
   ```
 
