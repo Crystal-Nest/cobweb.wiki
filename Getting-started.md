@@ -23,7 +23,7 @@ repositories {
 
 In your `gradle.properties` add this line:
 ```groovy
-cobweb_version = 4.0.0
+cobweb_version = 1.0.0
 ```
 Make sure to point to the latest version.
 
