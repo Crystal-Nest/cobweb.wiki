@@ -99,7 +99,7 @@ Depending on the mod loader, you need to declare Cobweb dependency in different 
     modId = "cobweb"
     type = "required"
     versionRange = "[${cobweb_version},)"
-    ordering = "NONE"
+    ordering = "AFTER"
     side = "BOTH"
   ```
 </details>
@@ -113,7 +113,7 @@ Depending on the mod loader, you need to declare Cobweb dependency in different 
     modId = "cobweb"
     mandatory = true
     versionRange = "[${cobweb_version},)"
-    ordering = "NONE"
+    ordering = "AFTER"
     side = "BOTH"
   ```
 </details>
