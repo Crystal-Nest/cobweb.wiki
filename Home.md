@@ -4,7 +4,7 @@ Welcome to ***Cobweb*** wiki!
 
 While this API is primarily developed for our projects and will be continuously updated as we create new mods, we welcome suggestions for new features from the community.
 
-This Wiki is current as of version **1.0.0**.  
+This Wiki is current as of version **1.3.0**.  
 A working knowledge of Java and various mod loaders is **required**.  
 The API is thoroughly documented with extensive Javadoc throughout the code.
 
