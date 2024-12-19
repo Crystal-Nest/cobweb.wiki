@@ -106,10 +106,13 @@ Cobweb provides three different classes depending on the side you wish to regist
 
 A simple configuration class looks like this:
 
+<details>
+  <summary>Simple configuration class</summary>
+
 ```java
 import it.crystalnest.cobweb.api.config.CommonConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
-// Use the import below instead of the one above for 1.20.1 and lower.
+// Use the import below instead of the one right above for 1.20.1 and lower.
 // import net.minecraftforge.common.ForgeConfigSpec;
 
 
@@ -148,8 +151,12 @@ public final class ModConfig extends CommonConfig {
   }
 }
 ```
+</details>
 
 And then it needs to be registered within the game:
+
+<details>
+  <summary>Configuration registration</summary>
 
 ```java
 public final class CommonModLoader {
@@ -163,9 +170,38 @@ public final class CommonModLoader {
   }
 }
 ```
+</details>
 
 That's it! You now have a working configuration for your end users to tweak!  
 To learn how to define your configuration values, refer to the [NeoForge configuration documentation](https://docs.neoforged.net/docs/misc/config/#configvalue), as this system is built upon it.
+
+## Static & Dynamic resource packs
+
+What are static and dynamic resource packs?  
+Resource packs are either texture packs or data packs.  
+**Static** and **Dynamic** refer to the way they are defined, either via files (_can't change at runtime, static_) or via code (_can change at runtime, dynamic_).
+
+Here is a table for an easy comparison between different types of resource packs:
+
+|                            |   Mod resource pack   |                     Static resource pack                      |     Dynamic resource pack     | External resource pack |
+|----------------------------|:---------------------:|:-------------------------------------------------------------:|:-----------------------------:|:----------------------:|
+| **Shipped with your mod**  |          Yes          |                              Yes                              |              Yes              |           No           |
+| **Toggleable by the user** |          No           |               Customizable <br/> (default Yes)                | Customizable<br/>(default No) |          Yes           |
+| **Definition**             | `resources` directory | `resources` directory and <br/> single line code registration |             Code              |        External        |
+| **Can change at runtime**  |          No           |                              No                               |              Yes              |           No           |
+
+"Mod resource packs" here refers to what you generally put under the `resources` directory of your mod.
+
+### Static resource packs
+
+Since v1.3.0 and Minecraft 1.21, there is a dedicated API to add static resource packs within your mod.  
+TODO
+
+### Dynamic resource packs
+
+The API for dynamic resource packs is currently unstable and subject to breaking changes.  
+The feature offered is currently incomplete, allowing to define dynamic data packs that contain tags only.  
+More will come in the future, including support for dynamic resource packs, and many more features, but there is no ETA at the moment.
 
 ## Tool tiers
 
