@@ -122,7 +122,7 @@ Depending on the mod loader, you need to declare Cobweb dependency in different 
 
 One of the main features of the Cobweb API is its unified configuration system, which allows you to define and register configurations for your mod directly in the common module, eliminating the need for loader-specific code.
 
-However, this feature relies on [FCAP](https://github.com/Fuzss/forgeconfigapiport). Therefore, to use the Cobweb configuration system, you must also include a dependency on FCAP. Without this dependency, the game will crash when performing any configuration-related tasks.
+However, this feature relies on [FCAP](https://github.com/Fuzss/forgeconfigapiport). Therefore, to use Cobweb configuration system, you must also include a dependency on FCAP. Without this dependency, the game will crash when performing any configuration-related tasks.
 
 To add FCAP as a dependency, refer to its wiki and ensure you select the correct version for your Minecraft setup.  
 For versions 1.20.2 and above, use the `neoforgeapi` distribution.
