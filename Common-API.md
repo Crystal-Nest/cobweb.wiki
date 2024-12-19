@@ -2,7 +2,7 @@
 
 Cobweb simplifies the process of registering custom game objects by allowing you to register them directly in the common module, eliminating the need to register them separately in each of your mod loader submodules.
 
-This system is designed to resemble the one provided by NeoForge. To use it, instantiate a register for each type of game object you want to register. This register will be unique to your mod. Then, use this register to add each of your custom game objects of that type. Unlike NeoForge, you don't need to register the register itself to the event bus, Cobweb handles this automatically when you instantiate your register!
+This system is designed to resemble the one provided by NeoForge. To use it, instantiate a register for each type of game object you want to register. This register will be unique to your mod. Then, use this register to add each of your custom game objects of that type. Unlike NeoForge, you don't need to register the register itself to the event bus, Cobweb handles it automatically when you instantiate your register!
 
 <details>
   <summary>Registration example</summary>
@@ -13,7 +13,7 @@ This system is designed to resemble the one provided by NeoForge. To use it, ins
     private static final CobwebRegister<Item> ITEMS = CobwebRegistry.ofItems(Constants.MOD_ID);
 
     // Use the Item register above to register any item you need, in this example a new SwordItem.
-    public static final Supplier<SwordItem> CUSTOM_SWORD = ITEMS.register("custom_sword", () -> new SwordItem(Tiers.DIAMOND, 5, 0, new Item.Properties()));
+    public static final CobwebEntry<SwordItem> CUSTOM_SWORD = ITEMS.register("custom_sword", () -> new SwordItem(Tiers.DIAMOND, 5, 0, new Item.Properties()));
 
     public static void register() {
       // Need to call this method in your CommonModLoader class to load this class.
@@ -26,7 +26,7 @@ This system is designed to resemble the one provided by NeoForge. To use it, ins
     private static final CobwebRegister<Enchantment> ENCHANTMENTS = CobwebRegistry.of(Registries.ENCHANTMENT, Constants.MOD_ID);
 
     // Use the Enchantment register above to register any enchantment you need, in this example a new ProtectionEnchantment.
-    public static final Supplier<Enchantment> CUSTOM_ENCHANTMENT = ENCHANTMENTS.register("custom_enchantment", () -> new ProtectionEnchantment(Enchantment.Rarity.VERY_RARE, ProtectionEnchantment.Type.ALL, EquipmentSlot.OFFHAND));
+    public static final CobwebEntry<Enchantment> CUSTOM_ENCHANTMENT = ENCHANTMENTS.register("custom_enchantment", () -> new ProtectionEnchantment(Enchantment.Rarity.VERY_RARE, ProtectionEnchantment.Type.ALL, EquipmentSlot.OFFHAND));
 
     public static void register() {
       // Need to call this method in your CommonModLoader class to load this class.
@@ -42,6 +42,61 @@ This system is designed to resemble the one provided by NeoForge. To use it, ins
   }
   ```
 </details>
+
+### Since 1.21.3
+
+Since Minecraft 1.21.3, `Item`s and `Block`s are required to set their ID within their `Properties`.  
+For this reason, new and more specialized `CobwebRegister` subclasses have been added, to accomodate for this change.  
+Don't worry, everything is fully backwards compatible! However, if you do still use the previous way to register `Item`s and `Block`s, you'll have to set manually the required ID property yourself. For this reason, it's suggested to use the aforementioned new `CobwebRegister.Items` and `CobwebRegister.Blocks` instead of `CobwebRegister<Item>` and `CobwebRegister<Block>`.
+
+<details>
+  <summary>Registration example for Items</summary>
+
+  ```java
+  public final class ItemRegistry {
+    // Get the specialized Item register.
+    private static final CobwebRegister.Items ITEMS = CobwebRegistry.ofItems(Constants.MOD_ID);
+
+    // Use the Item register above to register any item you need, in this example a new SwordItem.
+    public static final CobwebEntry<SwordItem> CUSTOM_SWORD = ITEMS.registerItem("custom_sword", properties -> new SwordItem(ToolMaterial.DIAMOND, 3.0F, -2.4F, properties)));
+    // It's VERY IMPORTANT that you pass in the properties provided into your item constructor.
+    // Of course, if your item constructor just takes a single Properties parameter and there are no other properties to set, you can directly use CustomItem::new
+    // If you want to override the ID, you can still use the old ITEMS.register method.
+
+    // Since 1.21.3 you can also use the Item register to easily register any BlockItem, in this example one for your custom block.
+    public static final CobwebEntry<BlockItem> CUSTOM_BLOCK_ITEM = ITEMS.registerBlockItem("custom_block", BlockRegistry.CUSTOM_BLOCK);
+    // If you need to set extra properties, there is also an overload that takes as a third parameter some Properties.
+    // If you also need to register a BlockItem subclass instance, you can by using the method ITEMS.registerBlockItemLike, but then you'll also have to provide your constructor.
+
+    public static void register() {
+      // Need to call this method in your CommonModLoader class to load this class.
+    }
+  }
+  ```
+</details>
+
+<details>
+  <summary>Registration example for Blocks</summary>
+
+  ```java
+  public final class BlockRegistry {
+    // Get the specialized Block register.
+    private static final CobwebRegister.Blocks BLOCKS = CobwebRegistry.ofBlocks(Constants.MOD_ID);
+
+    // Use the Block register above to register any block you need, in this example a new custom block.
+    public static final CobwebEntry<CustomBlock> CUSTOM_BLOCK = BLOCKS.registerBlock("custom_block", properties -> new CustomBlock(properties));
+    // It's VERY IMPORTANT that you pass in the properties provided into your block constructor.
+    // Of course, if your block constructor just takes a single Properties parameter and there are no other properties to set, you can directly use CustomBlock::new
+    // If you want to override the ID, you can still use the old BLOCKS.register method.
+
+    public static void register() {
+      // Need to call this method in your CommonModLoader class to load this class.
+    }
+  }
+  ```
+</details>
+
+For any other game object, the registration stays unchanged from previous versions.
 
 ## Unified Configuration System
 
