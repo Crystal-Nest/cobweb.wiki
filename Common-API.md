@@ -115,7 +115,6 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 // Use the import below instead of the one right above for 1.20.1 and lower.
 // import net.minecraftforge.common.ForgeConfigSpec;
 
-
 public final class ModConfig extends CommonConfig {
   /**
    * Register your configuration within Cobweb system.
@@ -195,7 +194,20 @@ Here is a table for an easy comparison between different types of resource packs
 ### Static resource packs
 
 Since v1.3.0 and Minecraft 1.21, there is a dedicated API to add static resource packs within your mod.  
-TODO
+To use it, simply do the following steps:
+
+0. Create your resource pack and put all files under a single directory, named as you please, but conforming the name with the same conventions as mod ids.
+1. Move your resource pack under `resources/datapack/` or `resources/texturepack/`.
+2. Register your resource pack as follows:  
+   ```java
+     public final class CommonModLoader {
+       private CommonModLoader() {}
+
+       public static void init() {
+         new StaticDataPack(ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "enchantments"), Pack.Position.TOP).register();
+       }
+     }
+   ```
 
 ### Dynamic resource packs
 
