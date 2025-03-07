@@ -186,10 +186,11 @@ Here is a table for an easy comparison between different types of resource packs
 |----------------------------|:------------------------:|:----------------------------------------------------------------------:|:---------------------------------:|:----------------------:|
 | **Shipped with your mod**  |          ✔️ Yes          |                                 ✔️ Yes                                 |              ✔️ Yes               |          ❌ No          |
 | **Toggleable by the user** |           ❌ No           |                 Customizable <br/> (_default_ ✔️ Yes)                  | Customizable<br/>(_default_ ❌ No) |         ✔️ Yes         |
-| **Definition**             | 📁 `resources` directory | 📁 `resources` directory and <br/> 👨‍💻 single line code registration |            👨‍💻 Code             |      🗂️ External      |
+| **Definition**             | 📁 `resources` directory | 📁 `resources` directory and <br/> 👨‍💻 single line code registration |            👨‍💻 Code             |      📦 External      |
 | **Can change at runtime**  |           ❌ No           |                                  ❌ No                                  |              ✔️ Yes               |          ❌ No          |
 
-"Mod resource packs" here refers to what you generally put under the `resources` directory of your mod.
+"Mod resource packs" here refers to the assets typically stored in a mod's `resources` directory.  
+"External resource packs", instead, denote the traditional, standalone packs that are installed separately from the mod.
 
 ### Static resource packs
 
