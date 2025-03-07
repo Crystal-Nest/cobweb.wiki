@@ -182,12 +182,12 @@ Resource packs are either texture packs or data packs.
 
 Here is a table for an easy comparison between different types of resource packs:
 
-|                            |   Mod resource pack   |                     Static resource pack                      |     Dynamic resource pack     | External resource pack |
-|----------------------------|:---------------------:|:-------------------------------------------------------------:|:-----------------------------:|:----------------------:|
-| **Shipped with your mod**  |          Yes          |                              Yes                              |              Yes              |           No           |
-| **Toggleable by the user** |          No           |               Customizable <br/> (default Yes)                | Customizable<br/>(default No) |          Yes           |
-| **Definition**             | `resources` directory | `resources` directory and <br/> single line code registration |             Code              |        External        |
-| **Can change at runtime**  |          No           |                              No                               |              Yes              |           No           |
+|                            |    Mod resource pack     |                          Static resource pack                          |       Dynamic resource pack       | External resource pack |
+|----------------------------|:------------------------:|:----------------------------------------------------------------------:|:---------------------------------:|:----------------------:|
+| **Shipped with your mod**  |          ✔️ Yes          |                                 ✔️ Yes                                 |              ✔️ Yes               |          ❌ No          |
+| **Toggleable by the user** |           ❌ No           |                 Customizable <br/> (_default_ ✔️ Yes)                  | Customizable<br/>(_default_ ❌ No) |         ✔️ Yes         |
+| **Definition**             | 📁 `resources` directory | 📁 `resources` directory and <br/> 👨‍💻 single line code registration |            👨‍💻 Code             |      🗂️ External      |
+| **Can change at runtime**  |           ❌ No           |                                  ❌ No                                  |              ✔️ Yes               |          ❌ No          |
 
 "Mod resource packs" here refers to what you generally put under the `resources` directory of your mod.
 
