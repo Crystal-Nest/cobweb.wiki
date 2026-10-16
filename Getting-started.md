@@ -11,7 +11,6 @@ If that's not your case, fret not, below you can find the steps to follow to use
 In your root `build.gradle` add the following repository:
 ```groovy
 repositories {
-  maven { url = "https://jitpack.io" } // Required only for 1.18.2
   exclusiveContent {
     forRepository {
       maven {
@@ -30,7 +29,7 @@ repositories {
 
 In your `gradle.properties` add this line:
 ```groovy
-cobweb_version = 1.3.0
+cobweb_version = 2.0.0
 ```
 Make sure to point to the latest version.
 
@@ -51,7 +50,7 @@ dependencies {
   In your fabric `build.gradle` add the following dependency:
   ```groovy
   dependencies {
-    modImplementation "it.crystalnest:cobweb-fabric:$minecraft_version-$cobweb_version"
+    implementation "it.crystalnest:cobweb-fabric:$minecraft_version-$cobweb_version"
   }
   ```
 </details>
@@ -66,20 +65,6 @@ dependencies {
   }
   ```
 
-  ###### The NeoForge module is available since version 1.20.2.
-</details>
-
-<details> 
-  <summary>Forge</summary>
-
-  In your forge `build.gradle` add the following dependency:
-  ```groovy
-  dependencies {
-    implementation fg.deobf("it.crystalnest:cobweb-forge:$minecraft_version-$cobweb_version")
-  }
-  ```
-
-  ###### The Forge module is unavailable since version 1.21.
 </details>
 
 ### Declare Cobweb dependency
@@ -100,25 +85,11 @@ Depending on the mod loader, you need to declare Cobweb dependency in different 
 <details> 
   <summary>NeoForge</summary>
 
-  In your `mods.toml` (`neoforge.mods.toml` since 1.20.5) add the following dependency:
+  In your `neoforge.mods.toml` add the following dependency:
   ```toml
   [[dependencies.${mod_id}]]
     modId = "cobweb"
     type = "required"
-    versionRange = "[${cobweb_version},)"
-    ordering = "AFTER"
-    side = "BOTH"
-  ```
-</details>
-
-<details> 
-  <summary>Forge</summary>
-
-  In your `mods.toml` add the following dependency:
-  ```toml
-  [[dependencies.${mod_id}]]
-    modId = "cobweb"
-    mandatory = true
     versionRange = "[${cobweb_version},)"
     ordering = "AFTER"
     side = "BOTH"
@@ -132,6 +103,6 @@ One of the main features of the Cobweb API is its unified configuration system, 
 However, this feature relies on [FCAP](https://github.com/Fuzss/forgeconfigapiport). Therefore, to use Cobweb configuration system, you must also include a dependency on FCAP. Without this dependency, the game will crash when performing any configuration-related tasks.
 
 To add FCAP as a dependency, refer to its wiki and ensure you select the correct version for your Minecraft setup.  
-For versions 1.20.2 and above, use the `neoforgeapi` distribution.
+Use the `neoforgeapi` distribution.
 
-For instructions on using the Cobweb configuration system, please see the [dedicated section](https://github.com/Crystal-Nest/cobweb/wiki/Common-API#unified-configuration-system) in our wiki.
+For instructions on using the Cobweb configuration system, please see the [dedicated section](https://github.com/Crystal-Nest/cobweb/wiki/Configuration) in our wiki.
