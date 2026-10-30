@@ -18,55 +18,93 @@ Here is a table for an easy comparison between different types of resource packs
 
 ### Static resource packs
 
-There is a dedicated API to add static resource packs within your mod.  
-To use it, simply do the following steps:
+Static packs let a mod expose bundled data or client assets as separate packs in Minecraft's pack selection menus.
+Use `StaticDataPack` for server data and `StaticAssetPack` for client assets, including textures, models, sounds, and translations.
+Both builders are available in common code on Fabric and NeoForge.
 
-0. As you would for an external resource pack, create all the files and put them under a single directory.   
-   Make sure the name of this directory conforms to Minecraft `Identifier` standards.
-1. In your `pack.mcmeta`, make sure to define the `"description"` field as a [translatable text](https://minecraft.wiki/w/Raw_JSON_text_format#Translated_Text).  
-   The translation key can be whatever you want, but it's recommended to use `datapack.mod_id.custom_data_pack.description` or `texturepack.mod_id.custom_texture_pack.description`, depending on your resource pack type.
-2. Put your resource pack under either `resources/datapack/` or `resources/texturepack/`, depending on your resource pack type.
-3. Register your resource pack as follows:  
-   ```java
-     import net.minecraft.resources.Identifier;
-     import it.crystalnest.cobweb.api.pack.fixed.StaticDataPack;
-     import it.crystalnest.cobweb.api.pack.fixed.StaticTexturePack;
-     import net.minecraft.server.packs.repository.PackSource;
-     import net.minecraft.server.packs.repository.Pack;
+Put a complete pack, including its `pack.mcmeta`, under the appropriate directory:
 
-     public final class CommonModLoader {
-       private CommonModLoader() {}
+```text
+resources/
+  datapack/
+    extra_recipes/
+      pack.mcmeta
+      data/...
+  texturepack/
+    alternative_assets/
+      pack.mcmeta
+      assets/...
+```
 
-       public static void init() {
-         // Register your static data pack.
-         new StaticDataPack(
-           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "custom_data_pack"), // Use your mod ID and the correct directory name.
-           PackSource.FEATURE, // Resource pack source type, defaults to BUILT_IN if omitted.
-           Pack.Position.TOP, // Resource pack default position, either TOP (highest priority) or BOTTOM (lowest priority).
-           false // Whether the resource pack is always active (can't be toggled on or off). Defaults to false (toggleable) if omitted.
-         ).register();
+The identifier namespace is the owning mod ID, and its path is the pack directory below `datapack/` or `texturepack/`.
+These roots are fixed; the API does not accept custom resource paths.
 
-         // Register your static texture pack.
-         new StaticTexturePack(
-           Identifier.fromNamespaceAndPath(Constants.MOD_ID, "custom_texture_pack"), // Use your mod ID and the correct directory name.
-           PackSource.FEATURE, // Resource pack source type, defaults to BUILT_IN if omitted.
-           Pack.Position.TOP, // Resource pack default position, either TOP (highest priority) or BOTTOM (lowest priority).
-           false // Whether the resource pack is always active (can't be toggled on or off). Defaults to false (toggleable) if omitted.
-         ).register();
-       }
-     }
-   ```
-4. Add the localization for your resource pack name and description:
-   ```jsonc
-   {
-     "datapack.mod_id.custom_data_pack": "Custom data pack",
-     "datapack.mod_id.custom_data_pack.description": "Custom data pack description",
-     "texturepack.mod_id.custom_texture_pack": "Custom texture pack",
-     "texturepack.mod_id.custom_texture_pack.description": "Custom texture pack description"
-   }
-   ```
+Build and register your packs during mod initialization:
 
-That's it! Now, if you open the data pack or texture pack selection menu, you'll see your resource pack there as if it was an external one!
+```java
+import it.crystalnest.cobweb.api.pack.PackActivation;
+import it.crystalnest.cobweb.api.pack.fixed.StaticAssetPack;
+import it.crystalnest.cobweb.api.pack.fixed.StaticDataPack;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.repository.Pack;
+
+StaticDataPack.builder(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "extra_recipes"))
+  .activation(PackActivation.DEFAULT_ENABLED)
+  .build()
+  .register();
+
+StaticAssetPack.builder(Identifier.fromNamespaceAndPath(Constants.MOD_ID, "alternative_assets"))
+  .title(Component.literal("Alternative assets"))
+  .position(Pack.Position.TOP)
+  .fixedPosition(false)
+  .build()
+  .register();
+```
+
+`build()` creates an immutable definition without loading resources or registering the pack.
+Call `register()` explicitly on the result. If registration should depend on another mod being installed, perform that check in your initialization code.
+
+| Builder option | Default | Meaning |
+| --- | --- | --- |
+| `title(Component)` | Generated translatable title | Display title; pass `Component.literal(...)` for literal text. |
+| `title(String)` | Generated translatable title | Treats the string as a translation key, using `Component.translatable(...)`. |
+| `activation(PackActivation)` | `DEFAULT_DISABLED` | Initial optional selection or required activation. |
+| `position(Pack.Position)` | `TOP` | Initial top/bottom placement, including automatic first-time enabling. |
+| `fixedPosition(boolean)` | `false` | Anchors the pack in the native top/bottom group in the selection UI. |
+| `source(PackSource)` | `BUILT_IN` | Native source label and behavior, independently of initial activation. |
+
+The default title keys are `datapack.<mod_id>.<pack_path>` and `texturepack.<mod_id>.<pack_path>`.
+For example, `example:extra_recipes` produces `datapack.example.extra_recipes`:
+
+```json
+{
+  "datapack.example.extra_recipes": "Extra recipes",
+  "texturepack.example.alternative_assets": "Alternative assets"
+}
+```
+
+Descriptions, supported formats, overlays, and other metadata stay in `pack.mcmeta` and use Minecraft's native rules.
+Descriptions may be literal or translatable components. Vanilla overlays are supported on both loaders; NeoForge's metadata extensions retain their native behavior.
+Metadata is read during repository discovery; rejected metadata produces native diagnostics and the pack is omitted.
+
+#### Activation and position
+
+| Activation | Behavior |
+| --- | --- |
+| `DEFAULT_DISABLED` | Optional and initially disabled. |
+| `DEFAULT_ENABLED` | Optional and initially enabled. Users can disable it. |
+| `ALWAYS_ACTIVE` | Required. Users cannot disable it, including through `/datapack disable`. |
+
+Activation and position are independent: an always-active pack can still be moved, and an optional pack can have a fixed position.
+Fixed position means the top or bottom group, not an arbitrary numbered slot or a unique first/last position.
+Explicit data-pack ordering commands retain their native behavior.
+
+Optional defaults apply when a pack is first encountered; later launches preserve the user's selection and order.
+Changing an optional default does not override that choice. A pack changed from always active to optional remains enabled until the user disables it.
+If a pack disappears for a launch and is later added back, its declared default applies again.
+Data-pack selections are saved per world, while asset-pack selections are saved in client options.
+Native feature-flag requirements and compatibility handling remain in effect.
 
 ### Dynamic resource packs
 
