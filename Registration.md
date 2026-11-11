@@ -232,6 +232,26 @@ SpellRegistry.Spell fireball = registry.getValue(
 
 The creating NeoForge register has its registry immediately; other registers throw `IllegalStateException` until the registry is installed. An available registry does not imply all entries have bound. Fabric resolves a static registry when obtaining its register. World-loaded registries must be obtained from the relevant world's registry access instead.
 
+### Data-pack registries
+
+Declare a data-pack registry during mod initialization by supplying its native registry key and entry codec. Each declaration returns a `CobwebDataPackRegistry<T>` describing the registry and its lifetime.
+
+```java
+ResourceKey<Registry<Integer>> SPELL_POWER =
+  ResourceKey.createRegistryKey(Identifier.parse("example:spell_power"));
+ResourceKey<Registry<Integer>> MAGIC_RULE =
+  ResourceKey.createRegistryKey(Identifier.parse("example:magic_rule"));
+
+var spellPower = CobwebRegistry.createWorld(SPELL_POWER, Codec.INT);
+var magicRules = CobwebRegistry.createReloadable(MAGIC_RULE, Codec.INT);
+```
+
+`createWorld` decodes entries during world loading. Reopen the world to apply changes to those entries. The overload `createWorld(key, codec, networkCodec)` opts into Minecraft's world registry synchronization and supplies the codec for the network representation.
+
+`createReloadable` decodes entries when the server loads its resources and on `/reload`. Read live values through the active world's registry access or the server's reloadable registry lookup, respectively. A declaration handle stores the key and codec.
+
+For the example above, place a JSON integer such as `5` in `data/example/example/spell_power/fireball.json` to supply the entry `example:fireball`. The first `example` is the entry namespace. The second is the namespace of the registry key. These files can come from mod resources, an external data pack, or [bundled files and generation callbacks in a Cobweb data pack](Resource-packs#generating-files).
+
 ### Single-loader projects
 
 Use the same `CobwebRegistry`, `CobwebRegister` and `CobwebEntry` API in Fabric-only, NeoForge-only and multiloader projects. The loader module provides the native implementation; a single-loader project does not need a separate common Gradle module.
