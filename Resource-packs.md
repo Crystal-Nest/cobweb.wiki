@@ -226,7 +226,7 @@ An unconditional `write` submits its file whether the path exists or is new. Use
 
 #### Texture operations
 
-`recolor_texture` reads a template from `from` and shades from `palette_from`. An optional `mask` limits recoloring to its nontransparent pixels. The output preserves the template's transparency, frame layout and effective metadata. `overlay_texture` composites a foreground from `overlay` over the image from `from`. Both images must be static and the same size. Texture fields use full PNG paths under `textures/`. Each input PNG can contain up to 1,048,576 decoded pixels and 16 MiB of encoded data. Java callbacks can use the same pixel operations through `ImageTransforms`.
+`recolor_texture` reads a template from `from` and shades from `palette_from`. An optional `mask` limits recoloring to its nontransparent pixels. The output preserves the template's transparency, frame layout and effective metadata. `overlay_texture` composites a foreground from `overlay` over the image from `from`. Both images must be static and the same size. Texture fields use full PNG paths under `textures/`. Each input PNG can contain up to 1,048,576 decoded pixels and 16 MiB of encoded data. File-rule reads also limit JSON to 8 MiB and copies to 64 MiB; these limits apply while capturing the input. Java callbacks can use the same pixel operations through `ImageTransforms`.
 
 ```json
 {
@@ -291,7 +291,7 @@ This example shows the contents of the `cobweb` section. Explicit Java fields ov
 
 ### Caching and export
 
-Java callbacks run on each applicable load by default. Call `.cache()` on the callback registration to request reuse when Cobweb can verify its inputs. A pack-local string key allows reuse across launches when the callback and environment can be verified. The cache overloads with a fingerprint function cover additional state that affects output. If a callback reads metadata, Cobweb checks the effective `.mcmeta` as well as its absence. Programmatically supplied metadata without a stable file representation causes the callback to run again.
+Java callbacks run on each applicable load by default. Call `.cache()` on the callback registration to request reuse when Cobweb can verify its inputs. A pack-local string key allows reuse across launches when the callback and environment can be verified. The cache overloads with a fingerprint function cover additional state that affects output. Return a stable string, primitive wrapper or enum; use a canonical string or digest for other types. Unsupported values disable caching with a warning. Registry-independent codecs remain cacheable; reading registry context forces regeneration. If a callback reads metadata, Cobweb checks the effective `.mcmeta` as well as its absence. Programmatically supplied metadata without a stable file representation causes the callback to run again.
 
 File rules use the cache automatically. Cobweb checks the rule's definition, its observed resources and metadata, and the generation environment before reusing the result. This includes rules that skipped because of a missing source or an unmet destination condition. Cache entries represent the latest successful native load.
 
@@ -300,7 +300,7 @@ An export contains the resolved files of that pack, with its active overlays alr
 
 ### Delivering assets from a dedicated server
 
-A server operator can publish an ordered list of registered Cobweb asset packs in `config/cobweb-asset-delivery.json`. Packs are listed from lowest to highest priority. If `server.properties` also configures a resource pack, that pack goes first in the same batch. Minecraft's `require-resource-pack` and `resource-pack-prompt` settings apply to the whole batch. Players can receive these packs with an unmodified Minecraft client.
+A server operator can publish an ordered list of registered Cobweb asset packs in `config/cobweb-asset-delivery.json`. Packs are listed from lowest to highest priority. If `server.properties` also configures a resource pack, that pack goes first in the same batch. Minecraft's `require-resource-pack` and `resource-pack-prompt` settings apply to the whole batch. Players can receive these packs with an unmodified Minecraft client. Delivered packs must not declare client mod requirements; Cobweb rejects those declarations during publication.
 
 If a download fails or Minecraft discards the batch, Cobweb can retry the ordered batch once within the original timeout. A failed or timed-out optional offer lets the player join. A required offer must apply successfully before the player can join. A player who declines can reconnect and accept the required packs on the next connection.
 
@@ -327,4 +327,4 @@ AssetPack.registrar(Identifier.parse("example:world_assets"))
   .register();
 ```
 
-A successful data reload can publish a new set of ZIPs. Players receive the latest completed publication when they connect. Players already online receive it on reconnect. An empty pack list disables Cobweb delivery.
+A successful data reload can publish a new set of ZIPs. Unchanged static packs reuse their archives after content checks. The built-in HTTP host queues up to 64 waiting requests behind eight active downloads, within a 90-second connection deadline. Players receive the latest completed publication when they connect. Players already online receive it on reconnect. An empty pack list disables Cobweb delivery.
