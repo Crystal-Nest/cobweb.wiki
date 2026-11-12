@@ -123,7 +123,120 @@ Each phase runs Preparation, Generation, and Transformation in that order. Use `
 | `CLIENT_RESOURCES` | Client initial load and reload | Before native client resource preparation |
 
 `context.resources()` reads the combined native resource view and completed generation visible to the callback. `before` and `after` order generation between packs that have callbacks. The native selected order determines which pack wins a file conflict. If two callbacks in one pack submit the same complete file, the last submission wins. Use explicit tag additions to aggregate tag members.
+
+Java callbacks and JSON rules in the same phase and stage share the first-read contents of each resource version they resolve in common. Each open gets its own stream over those bytes. A later stage can capture the source again. A lookup that only checks for a file does not read its contents.
+
 Full-load output remains available for the lifetime of that world. Deselecting an optional pack removes its files from resource resolution. Reselecting it during the same world restores its original full-load files.
+
+### File-based generation
+
+A selected pack from Minecraft's local resource-pack or world data-pack folder can generate files without a mod of its own. Add `cobweb/rules.json` at the root of the folder or ZIP, alongside `pack.mcmeta`. A pack registered in Java can bundle the same file and use it alongside its callbacks.
+
+```json
+{
+  "format": 1,
+  "assets": {
+    "rules": [
+      {
+        "op": "copy",
+        "stage": "generation",
+        "from": "minecraft:models/block/stone.json",
+        "to": "example:models/block/stone_variant.json"
+      },
+      {
+        "op": "patch_json",
+        "from": "example:models/block/stone_variant.json",
+        "to": "example:models/block/stone_variant.json",
+        "edits": [
+          {"op": "add", "path": "/textures/all", "value": "minecraft:block/smooth_stone"}
+        ]
+      }
+    ]
+  },
+  "data": {
+    "after": ["example:base"],
+    "rules": [
+      {
+        "op": "patch_json",
+        "from": "minecraft:recipe/stone_slab.json",
+        "to": "minecraft:recipe/stone_slab.json",
+        "edits": [
+          {"op": "replace", "path": "/result/count", "value": 12}
+        ]
+      }
+    ]
+  }
+}
+```
+
+Use namespaced file paths relative to `assets` or `data`, including the extension. `copy` copies the file bytes. `patch_json` applies `add`, `replace`, and `remove` edits in order using [JSON Pointer](https://www.rfc-editor.org/rfc/rfc6901) paths. The empty pointer refers to the whole document, and `-` appends to an array for `add`. A missing input fails the load by default. Set `"on_missing": "skip"` to skip the whole rule if any input is absent. Invalid input or edits still fail the load.
+
+Rules default to `transformation` in the latest phase that can supply their destination. Use `stage` to choose `preparation`, `generation`, or `transformation`, and use `phase` to select a compatible phase by its lowercase Java name. Rules in the same pack, phase and stage read the same snapshot. Put a consuming rule in a later stage to read an earlier rule's output. Optional `before` and `after` lists use logical pack IDs from `pack.mcmeta` and control generation order for the current pack type. Minecraft's pack priority still decides which file wins between packs. Within one pack, active overlays take precedence over generated files, which take precedence over bundled base files.
+
+Data rules can produce native resources such as recipes, tags, loot tables, functions, and structures, as well as entries in registered world-loaded and reloadable data-pack registries. World-loaded entries such as enchantments regenerate when the world opens. A `/reload` keeps the full-load output for packs that are still selected. If a pack is disabled and then enabled again in the same world session, its original full-load files become available again. Resource rules execute for local client packs. Server-downloaded ZIPs provide their resolved files directly.
+
+#### Copying resource metadata
+
+Set `"with_metadata": true` on a `copy` rule to copy the source file and its effective `.mcmeta` sidecar together. The main file's bytes and the sidecar's JSON fields are preserved. The option defaults to `false`.
+
+```json
+{
+  "op": "copy",
+  "from": "example:textures/block/fire_template.png",
+  "to": "example:textures/block/blue_fire.png",
+  "with_metadata": true
+}
+```
+
+In a Java callback, use `output.copy(destination, source, true)` with a file from `context.resources()`. Use `output.copy(destination, source)` to copy the main file alone.
+
+The sidecar follows the main file's phase and lifetime. If the source has no sidecar, Cobweb clears an earlier grouped sidecar at the destination and leaves bundled or independently submitted metadata available under native pack priority. `on_missing` applies to the source file.
+
+#### Inline writes
+
+Use `write` with exactly one of `json` or `text` to submit a complete file. The `json` field supplies a JSON value. The `text` field supplies a string written as UTF-8, including any explicit line breaks. Both forms work for client assets and supported server data.
+
+In `assets.rules`, this writes a model only when its path is absent from the current stage's visible resource snapshot.
+
+```json
+{
+  "op": "write",
+  "to": "example:models/block/smooth_stone_variant.json",
+  "json": {
+    "parent": "minecraft:block/cube_all",
+    "textures": {
+      "all": "minecraft:block/smooth_stone"
+    }
+  },
+  "if_destination": "absent"
+}
+```
+
+In `data.rules`, this writes a complete function from an inline string.
+
+```json
+{
+  "op": "write",
+  "to": "example:function/welcome.mcfunction",
+  "text": "say Welcome to the world!\n"
+}
+```
+
+An unconditional `write` submits its file whether the path exists or is new. Use `"if_destination": "present"` to require a visible file or `"if_destination": "absent"` to require a missing path. A failed condition skips the rule by default, equivalent to `"on_mismatch": "skip"`. Set `"on_mismatch": "fail"` to fail the load instead. Destination checks include visible files from other packs and follow the same stage snapshot as other rule inputs. The output belongs to the rule's own pack and follows native pack priority.
+
+#### Texture operations
+
+`recolor_texture` reads a template from `from` and shades from `palette_from`. An optional `mask` limits recoloring to its nontransparent pixels. The output preserves the template's transparency, frame layout and effective metadata. `overlay_texture` composites a foreground from `overlay` over the image from `from`. Both images must be static and the same size. Texture fields use full PNG paths under `textures/`. Each input PNG can contain up to 1,048,576 decoded pixels and 16 MiB of encoded data. Java callbacks can use the same pixel operations through `ImageTransforms`.
+
+```json
+{
+  "op": "recolor_texture",
+  "from": "example:textures/block/oak_cabinet.png",
+  "palette_from": "minecraft:textures/block/spruce_planks.png",
+  "mask": "example:textures/block/cabinet_wood_mask.png",
+  "to": "example:textures/block/spruce_cabinet.png"
+}
+```
 
 ### Dependencies and presentation
 
@@ -155,9 +268,63 @@ At the root of a mod's resources, use `cobweb.requires.data_packs` or `cobweb.re
 
 Registrars accept `presentation(context -> ...)` for a partial title, description, or icon override. Use `PackQuestion.EDITED_SELECTED` to check the editor's proposed selection. `PackIcon.modResource` can read an icon from ordinary mod assets even while the pack is unselected. A callback can leave fields unset to keep their base values. `PackPresentations.refresh()` refreshes the active client editor without a resource reload.
 
+Use `cobweb.title` in `pack.mcmeta` to supply a base title and `cobweb.presentation` to change how a pack appears in the resource-pack or world-creation data-pack editor. This works for packs with or without generation rules. Each `when` predicate must match. Later matching entries override the fields they supply. Use `self` or a logical pack ID with `available` or `edited_selected`. A `mod_loaded` predicate checks for an installed mod. Icon paths are relative to the pack root.
+
+```json
+{
+  "title": {"text": "Stone variants"},
+  "presentation": [
+    {
+      "when": [{"pack": "self", "is": "edited_selected"}],
+      "title": {"text": "Stone variants (selected)"},
+      "icon": "icons/selected.png"
+    },
+    {
+      "when": [{"pack": "example:base", "is": "available"}, {"mod_loaded": "example_mod"}],
+      "description": {"text": "Includes variants for Example Base."}
+    }
+  ]
+}
+```
+
+This example shows the contents of the `cobweb` section. Explicit Java fields override their matching file fields. A Java presentation callback takes over conditional evaluation and can leave fields unset to use the effective base presentation. If an icon cannot be opened, the editor falls back to the base icon. Presentation rules do not change pack activation or ordering.
+
 ### Caching and export
 
-Callbacks run on each applicable load by default. Call `.cache()` on the callback registration to request reuse when Cobweb can verify its inputs. A pack-local string key allows reuse across launches when the callback and environment can be verified. The cache overloads with a fingerprint function cover additional state that affects output. Cache entries represent the latest successful native load.
+Java callbacks run on each applicable load by default. Call `.cache()` on the callback registration to request reuse when Cobweb can verify its inputs. A pack-local string key allows reuse across launches when the callback and environment can be verified. The cache overloads with a fingerprint function cover additional state that affects output. If a callback reads metadata, Cobweb checks the effective `.mcmeta` as well as its absence. Programmatically supplied metadata without a stable file representation causes the callback to run again.
+
+File rules use the cache automatically. Cobweb checks the rule's definition, its observed resources and metadata, and the generation environment before reusing the result. This includes rules that skipped because of a missing source or an unmet destination condition. Cache entries represent the latest successful native load.
 
 Use `PackExports.export(PackQueries.client(), PackReference.logical(id))` for applied assets and `PackQueries.forServer(server)` for applied data. The returned stage completes with the export folder under `cobweb/exports`. Export applied client assets with `/cobweb-export-assets <pack-id>`. The local world owner or a dedicated-server administrator can export an applied data pack with `/cobweb export <pack-id>`.
 An export contains the resolved files of that pack, with its active overlays already applied.
+
+### Delivering assets from a dedicated server
+
+A server operator can publish an ordered list of registered Cobweb asset packs in `config/cobweb-asset-delivery.json`. Packs are listed from lowest to highest priority. If `server.properties` also configures a resource pack, that pack goes first in the same batch. Minecraft's `require-resource-pack` and `resource-pack-prompt` settings apply to the whole batch. Players can receive these packs with an unmodified Minecraft client.
+
+If a download fails or Minecraft discards the batch, Cobweb can retry the ordered batch once within the original timeout. A failed or timed-out optional offer lets the player join. A required offer must apply successfully before the player can join. A player who declines can reconnect and accept the required packs on the next connection.
+
+```json
+{
+  "packs": [
+    "example:base",
+    "example:world_assets"
+  ]
+}
+```
+
+By default the download uses the Minecraft connection's hostname and game port. Set `"public_host"` to override the hostname. To listen on a different port, add `"hosting": "separate-port"` and `"port": 8080`. An optional `"bind_address"` controls that listener's bind address. Set `"public_base_url"` to advertise a full HTTP or HTTPS base URL, for example `https://packs.example.net/downloads/`. A reverse proxy can forward that path to `/cobweb/packs/` on the selected listener. To serve the ZIPs directly from another web server, use `"hosting": "external"`, set `"public_base_url"`, and serve the world's `cobweb/published-assets` directory at that URL.
+
+Bundled assets are published with their active overlays. Add `onPublish` to generate assets from applied world data. Its first callback runs on the server thread and captures detached data. The second runs on a worker and receives only that value and the publication output. Ordinary client generation callbacks still run locally.
+
+```java
+AssetPack.registrar(Identifier.parse("example:world_assets"))
+  .description(Component.literal("World assets"))
+  .currentFormat()
+  .onPublish(server -> server.overworld().getSeed(), (seed, output) -> {
+    output.putTranslations("example", "en_us", Map.of("example.world.seed", Long.toString(seed)));
+  })
+  .register();
+```
+
+A successful data reload can publish a new set of ZIPs. Players receive the latest completed publication when they connect. Players already online receive it on reconnect. An empty pack list disables Cobweb delivery.
