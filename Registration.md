@@ -147,6 +147,8 @@ A `CobwebEntry<T>` is a native-backed `Holder.Reference<T>` and a `Supplier<T>`.
 
 Binding, equality, hashing, tags, components and registry-codec behavior follow the underlying loader. NeoForge entries also delegate its native holder extensions and data maps. Do not construct entry wrappers yourself; obtain them from the register.
 
+Compare holders with `.equals(...)`, not `==`.
+
 ### Aliases
 
 ```java
@@ -246,9 +248,17 @@ var spellPower = CobwebRegistry.createWorld(SPELL_POWER, Codec.INT);
 var magicRules = CobwebRegistry.createReloadable(MAGIC_RULE, Codec.INT);
 ```
 
-`createWorld` decodes entries during world loading. Reopen the world to apply changes to those entries. The overload `createWorld(key, codec, networkCodec)` opts into Minecraft's world registry synchronization and supplies the codec for the network representation.
+`createWorld` decodes entries during world loading. Reopen the world to apply changes to those entries. Choose one of these declarations:
 
-`createReloadable` decodes entries when the server loads its resources and on `/reload`. Read live values through the active world's registry access or the server's reloadable registry lookup, respectively. A declaration handle stores the key and codec.
+```java
+CobwebRegistry.createWorld(KEY, CODEC); // No entry synchronization to clients.
+CobwebRegistry.createWorld(KEY, CODEC, CODEC); // Synchronize using the same codec.
+CobwebRegistry.createWorld(KEY, DATA_CODEC, NETWORK_CODEC); // Synchronize using a separate codec.
+```
+
+Supplying a non-null network codec enables synchronization and requires compatible registry support on clients. A separate network codec can omit fields unnecessary to clients. It encodes on the server and decodes on clients, so it must not depend on client-only classes. It must also accept the complete data-pack JSON: Minecraft can read an entry from a matching known pack on the client instead of receiving its data from the server.
+
+`createReloadable` decodes entries when the server loads its resources and on `/reload`, without synchronizing its entries to clients. Read live values through the active world's registry access or the server's reloadable registry lookup, respectively. A declaration handle stores the key and codec.
 
 For the example above, place a JSON integer such as `5` in `data/example/example/spell_power/fireball.json` to supply the entry `example:fireball`. The first `example` is the entry namespace. The second is the namespace of the registry key. These files can come from mod resources, an external data pack, or [bundled files and generation callbacks in a Cobweb data pack](Resource-packs#generating-files).
 
