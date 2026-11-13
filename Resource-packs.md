@@ -2,6 +2,20 @@
 
 Use `DataPack` for server data and `AssetPack` for client assets. Both registrars are available in common code on Fabric and NeoForge. A registered pack has its own selection entry and can contain bundled files, generated files, or both.
 
+The Java API is organized under `it.crystalnest.cobweb.api.pack`.
+
+| Package | Types and responsibilities |
+| --- | --- |
+| `pack` | `DataPack`, `AssetPack`, `ResourcePack` and `PackActivation` for pack registration. |
+| `pack.generation` | Callback registration, context and resource access, and server publication output. |
+| `pack.generation.input` | Input declarations and values captured at load start. |
+| `pack.generation.output` | Output declarations, resource kinds and lifetimes, and sound definitions. |
+| `pack.generation.lifecycle` | Phases, stages, load kinds, and load outcomes. |
+| `pack.dependency` | Pack and mod requirements and version constraints. |
+| `pack.presentation` | Pack titles, descriptions and icons in the selection editor. |
+| `pack.query` | Pack identity, selection and priority queries, and exports. |
+| `pack.client` | Typed client asset helpers and editor refresh. |
+
 Put bundled files under the pack's root:
 
 ```text
@@ -226,7 +240,7 @@ An unconditional `write` submits its file whether the path exists or is new. Use
 
 #### Texture operations
 
-`recolor_texture` reads a template from `from` and shades from `palette_from`. An optional `mask` limits recoloring to its nontransparent pixels. The output preserves the template's transparency, frame layout and effective metadata. `overlay_texture` composites a foreground from `overlay` over the image from `from`. Both images must be static and the same size. Texture fields use full PNG paths under `textures/`. Each input PNG can contain up to 1,048,576 decoded pixels and 16 MiB of encoded data. File-rule reads also limit JSON to 8 MiB and copies to 64 MiB; these limits apply while capturing the input. Java callbacks can use the same pixel operations through `ImageTransforms`.
+`recolor_texture` reads a template from `from` and shades from `palette_from`. An optional `mask` limits recoloring to its nontransparent pixels. The output preserves the template's transparency, frame layout and effective metadata. `overlay_texture` composites a foreground from `overlay` over the image from `from`. Both images must be static and the same size. Texture fields use full PNG paths under `textures/`. Each input PNG can contain up to 1,048,576 decoded pixels and 16 MiB of encoded data. File-rule reads also limit JSON to 8 MiB and copies to 64 MiB; these limits apply while capturing the input. Java callbacks can use the same pixel operations through `it.crystalnest.cobweb.api.image.ImageTransforms`.
 
 ```json
 {

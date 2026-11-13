@@ -81,7 +81,7 @@ Simple helpers do not create models, translations, recipes, creative-tab entries
 
 Use `CobwebRegistry.of(registryKey, namespace)` or `of(registry, namespace)` when no specialized factory exists. `register(name, supplier)` accepts a native value factory. `register(name, identifier -> value)` supplies the full entry identifier without eagerly resolving other entries.
 
-Factories for mob effects, potions and creative mode tabs are also available as `ofMobEffects`, `ofPotions` and `ofCreativeModeTabs`.
+Use `CobwebRegistry.of(Registries.MOB_EFFECT, MOD_ID)` for mob effects.
 
 ### Entity types
 
@@ -124,6 +124,42 @@ CobwebEntry<DataComponentType<Integer>> power =
 ```
 
 This registers a component type; it does not implement a gameplay effect. The same factory accepts a Java-created custom `Registry<DataComponentType<?>>`. Generic access and specialized access share registrations. For custom keys, the specialized object can be a cached view rather than the same Java object; its native registry and entry collection are shared.
+
+### Potions
+
+Use `ofPotions` to build potions from fresh effect instances at registration time. By default the potion uses its entry path as the translation suffix. Pass an explicit suffix to share a name across variants.
+
+```java
+var potions = CobwebRegistry.ofPotions("example");
+
+var frost = potions.registerPotion("frost", () -> new MobEffectInstance[] {
+  new MobEffectInstance(FROST_EFFECT, 600)
+});
+
+var longFrost = potions.registerPotion("long_frost", "frost", () -> new MobEffectInstance[] {
+  new MobEffectInstance(FROST_EFFECT, 1200)
+});
+```
+
+### Creative mode tabs
+
+Use `ofCreativeModeTabs` to configure a tab through the native `CreativeModeTab.Builder` on either loader. The default translation key is `itemGroup.<namespace>.<path>`. Set a title on the builder to override it.
+
+```java
+var tabs = CobwebRegistry.ofCreativeModeTabs("example");
+
+var tools = tabs.registerTab("tools", builder -> builder
+  .icon(() -> new ItemStack(HAMMER.get()))
+  .displayItems((params, output) -> {
+    output.accept(HAMMER.get());
+    output.accept(WRENCH.get());
+  }));
+
+var materials = tabs.registerTab("materials", builder -> builder
+  .title(Component.translatable("example.tabs.crafting_materials"))
+  .icon(() -> new ItemStack(COPPER_GEAR.get()))
+  .displayItems((params, output) -> output.accept(COPPER_GEAR.get())));
+```
 
 ### Keys, tags and declared entries
 
@@ -244,21 +280,21 @@ ResourceKey<Registry<Integer>> SPELL_POWER =
 ResourceKey<Registry<Integer>> MAGIC_RULE =
   ResourceKey.createRegistryKey(Identifier.parse("example:magic_rule"));
 
-var spellPower = CobwebRegistry.createWorld(SPELL_POWER, Codec.INT);
-var magicRules = CobwebRegistry.createReloadable(MAGIC_RULE, Codec.INT);
+var spellPower = CobwebRegistry.createWorldRegistry(SPELL_POWER, Codec.INT);
+var magicRules = CobwebRegistry.createReloadableRegistry(MAGIC_RULE, Codec.INT);
 ```
 
-`createWorld` decodes entries during world loading. Reopen the world to apply changes to those entries. Choose one of these declarations:
+`createWorldRegistry` declares a registry whose entries Minecraft decodes during world loading. Reopen the world to apply changes to those entries. Choose one of these declarations:
 
 ```java
-CobwebRegistry.createWorld(KEY, CODEC); // No entry synchronization to clients.
-CobwebRegistry.createWorld(KEY, CODEC, CODEC); // Synchronize using the same codec.
-CobwebRegistry.createWorld(KEY, DATA_CODEC, NETWORK_CODEC); // Synchronize using a separate codec.
+CobwebRegistry.createWorldRegistry(KEY, CODEC); // No entry synchronization to clients.
+CobwebRegistry.createWorldRegistry(KEY, CODEC, CODEC); // Synchronize using the same codec.
+CobwebRegistry.createWorldRegistry(KEY, DATA_CODEC, NETWORK_CODEC); // Synchronize using a separate codec.
 ```
 
 Supplying a non-null network codec enables synchronization and requires compatible registry support on clients. A separate network codec can omit fields unnecessary to clients. It encodes on the server and decodes on clients, so it must not depend on client-only classes. It must also accept the complete data-pack JSON: Minecraft can read an entry from a matching known pack on the client instead of receiving its data from the server.
 
-`createReloadable` decodes entries when the server loads its resources and on `/reload`, without synchronizing its entries to clients. Read live values through the active world's registry access or the server's reloadable registry lookup, respectively. A declaration handle stores the key and codec.
+`createReloadableRegistry` declares a registry whose entries Minecraft decodes when the server loads its resources and on `/reload`. The entries stay server-side. Read live values through the active world's registry access or the server's reloadable registry lookup, respectively. A declaration handle stores the key and codec.
 
 For the example above, place a JSON integer such as `5` in `data/example/example/spell_power/fireball.json` to supply the entry `example:fireball`. The first `example` is the entry namespace. The second is the namespace of the registry key. These files can come from mod resources, an external data pack, or [bundled files and generation callbacks in a Cobweb data pack](Resource-packs#generating-files).
 
