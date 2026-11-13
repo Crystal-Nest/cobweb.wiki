@@ -6,7 +6,8 @@ The Java API is organized under `it.crystalnest.cobweb.api.pack`.
 
 | Package | Types and responsibilities |
 | --- | --- |
-| `pack` | `DataPack`, `AssetPack`, `ResourcePack` and `PackActivation` for pack registration. |
+| `pack` | `DataPack`, `AssetPack`, and `ResourcePack` for pack registration. |
+| `pack.model` | `PackActivation` for initial pack selection and required activation. |
 | `pack.generation` | Callback registration, context and resource access, and server publication output. |
 | `pack.generation.input` | Input declarations and values captured at load start. |
 | `pack.generation.output` | Output declarations, resource kinds and lifetimes, and sound definitions. |
@@ -15,6 +16,9 @@ The Java API is organized under `it.crystalnest.cobweb.api.pack`.
 | `pack.presentation` | Pack titles, descriptions and icons in the selection editor. |
 | `pack.query` | Pack identity, selection and priority queries, and exports. |
 | `pack.client` | Typed client asset helpers and editor refresh. |
+| `pack.delivery` | Internal server asset delivery and hosting. |
+
+Implementation helpers live beside the API for each feature. Types marked `@ApiStatus.Internal` are not supported API, even under `api.pack`. Client-only helpers stay in `pack.client`.
 
 Put bundled files under the pack's root:
 
@@ -36,9 +40,9 @@ These roots are fixed. Cobweb uses the native selection IDs `mod/<mod_id>:datapa
 Register your packs during mod initialization:
 
 ```java
-import it.crystalnest.cobweb.api.pack.PackActivation;
 import it.crystalnest.cobweb.api.pack.AssetPack;
 import it.crystalnest.cobweb.api.pack.DataPack;
+import it.crystalnest.cobweb.api.pack.model.PackActivation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
