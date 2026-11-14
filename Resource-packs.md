@@ -7,18 +7,19 @@ The Java API is organized under `it.crystalnest.cobweb.api.pack`.
 | Package | Types and responsibilities |
 | --- | --- |
 | `pack` | `DataPack`, `AssetPack`, and `ResourcePack` for pack registration. |
-| `pack.model` | `PackActivation` for initial pack selection and required activation. |
 | `pack.generation` | Callback registration, context and resource access, and server publication output. |
 | `pack.generation.input` | Input declarations and values captured at load start. |
 | `pack.generation.output` | Output declarations, resource kinds and lifetimes, and sound definitions. |
 | `pack.generation.lifecycle` | Phases, stages, load kinds, and load outcomes. |
 | `pack.dependency` | Pack and mod requirements and version constraints. |
 | `pack.presentation` | Pack titles, descriptions and icons in the selection editor. |
-| `pack.query` | Pack identity, selection and priority queries, and exports. |
-| `pack.client` | Typed client asset helpers and editor refresh. |
+| `pack.query` | Pack identity, activation policy, selection and priority queries, and exports. |
+| `pack.client` | Typed client asset helpers. |
+| `pack.selection` | Internal client and server selection hooks. |
+| `pack.command` | Internal client and server inspection export commands. |
 | `pack.delivery` | Internal server asset delivery and hosting. |
 
-Implementation helpers live beside the API for each feature. Types marked `@ApiStatus.Internal` are not supported API, even under `api.pack`. Client-only helpers stay in `pack.client`.
+Implementation helpers live beside the API for each feature. Treat types marked `@ApiStatus.Internal` as implementation details. Client-only entry points, such as `PackPresentations.refresh()`, require a client.
 
 Put bundled files under the pack's root:
 
@@ -42,7 +43,7 @@ Register your packs during mod initialization:
 ```java
 import it.crystalnest.cobweb.api.pack.AssetPack;
 import it.crystalnest.cobweb.api.pack.DataPack;
-import it.crystalnest.cobweb.api.pack.model.PackActivation;
+import it.crystalnest.cobweb.api.pack.query.PackActivation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
@@ -81,7 +82,7 @@ For example, `example:extra_recipes` produces `datapack.example.extra_recipes`:
 
 Supply a description and supported formats in `pack.mcmeta` or Java. Explicit `description(Component)` and `formats(...)` values replace the corresponding file fields. Use `currentFormat()` to declare the running game's format. `pack.mcmeta` can be omitted when Java supplies the required fields.
 The bundled root can also provide `pack.png`, feature flags, filters, and overlay directories. Within one pack, generated files override bundled base files, then active overlays take precedence. Minecraft applies the same native priority between that pack and the rest of the selection. NeoForge's native conditional overlays remain available.
-Metadata is read during repository discovery; rejected metadata produces native diagnostics and the pack is omitted.
+Metadata is read during repository discovery. Rejected metadata produces native diagnostics and the pack is omitted. Use `ResourcePack.toPack()` when integrating with code that needs a native `Pack`. It creates the same native representation and returns `null` if Minecraft rejects the metadata or the required pack section is missing.
 
 #### Activation and position
 
@@ -97,8 +98,7 @@ Explicit data-pack ordering commands retain their native behavior.
 
 Optional defaults apply when a pack is first encountered; later launches preserve the user's selection and order.
 Changing an optional default does not override that choice. A pack changed from always active to optional remains enabled until the user disables it.
-If a pack disappears for a launch and is later added back, its declared default applies again.
-Data-pack selections are saved per world, while asset-pack selections are saved in client options.
+Data-pack selections are saved per world. Asset-pack selections are saved in client options. The client also records discovered Cobweb asset packs in `data/cobweb_resource_packs.json` so first-discovery defaults respect later user choices. If a client asset pack disappears from discovery and later returns, its declared default applies again.
 Native feature-flag requirements and compatibility handling remain in effect.
 
 ### Generating files
@@ -258,7 +258,30 @@ An unconditional `write` submits its file whether the path exists or is new. Use
 
 ### Dependencies and presentation
 
-A pack's `pack.mcmeta` can declare a logical ID, a version, and requirements on selected packs of the same type or installed mods. A Cobweb registrar provides the logical ID. The registrar's version and requirement lists replace the corresponding file values, and an explicitly empty list clears the file list. Refer to a required pack using `id` or its exact `native_id`.
+A pack's `pack.mcmeta` can declare a logical ID, a version, and requirements on selected packs of the same type or installed mods. A Cobweb registrar provides the logical ID. The registrar's version and requirement lists replace the corresponding file values, and an explicitly empty list clears the file list. Each pack requirement supplies exactly one of `id` or `native_id`.
+
+In Java, use `PackReference.logical(Identifier)` for a logical ID or `PackReference.nativeId(String)` for the exact Minecraft repository ID. The factories return `PackReference.Logical` and `PackReference.Native` respectively, each with its own `id()` accessor. The same references work for requirements, queries, and Java exports. An observed `PackInfo` holds the native ID and the logical ID when available.
+
+Declare both requirements during mod initialization:
+
+```java
+var base = PackReference.logical(Identifier.parse("example:base"));
+var local = PackReference.nativeId("file/My Pack.zip");
+
+DataPack.registrar(Identifier.parse("example:addon"))
+  .requiredPacks(new PackRequirement(base), new PackRequirement(local))
+  .register();
+```
+
+With a running server, use the same references to observe its packs:
+
+```java
+var packs = PackQueries.forServer(server);
+PackStatus baseApplied = packs.query(base, PackQuestion.APPLIED);
+OptionalInt localPosition = packs.position(local, PackOrder.SELECTED);
+```
+
+Use `PackQueries.client()` for live client asset observations and `PackQueries.forServer(server)` for live data-pack observations. Generation and presentation callbacks receive captured views through `context.packs()`. `REQUESTED` refers to the active load's requested stack, and `APPLIED` refers to the last successful load. The editor view also exposes its proposed selection. Orders run from lowest to highest native priority, with zero-based positions. `query()` reports `UNAVAILABLE` when the requested observation has no source in the current view. An empty optional from `order()` likewise means the observation is unavailable. An observed empty selection returns an empty list inside the optional.
 
 ```json
 {
@@ -284,7 +307,7 @@ A pack's `pack.mcmeta` can declare a logical ID, a version, and requirements on 
 
 At the root of a mod's resources, use `cobweb.requires.data_packs` or `cobweb.requires.asset_packs` to declare what that mod needs. The mod loader supplies the mod's identity and version, so owner-level `id` and `version` are invalid in the mod-root Cobweb section. The Java equivalent is `ModPackRequirements.declare(modId, packType, requirements...)`. Cobweb checks these requirements when Minecraft loads the relevant packs. A required pack must already be selected. Between dynamic packs, a requirement also orders the requiring pack after its dependency during generation.
 
-Registrars accept `presentation(context -> ...)` for a partial title, description, or icon override. Use `PackQuestion.EDITED_SELECTED` to check the editor's proposed selection. `PackIcon.modResource` can read an icon from ordinary mod assets even while the pack is unselected. A callback can leave fields unset to keep their base values. `PackPresentations.refresh()` refreshes the active client editor without a resource reload.
+Registrars accept `presentation(context -> ...)` for a partial title, description, or icon override. Use `PackQuestion.EDITED_SELECTED` to check the editor's proposed selection. `PackIcon.modResource` can read an icon from ordinary mod assets even while the pack is unselected. Leave fields unset in `PackPresentation.builder()` to keep their effective base values. Title and description setters accept either components or translation keys. `PackPresentations.refresh()` refreshes the active client editor without a resource reload.
 
 Use `cobweb.title` in `pack.mcmeta` to supply a base title and `cobweb.presentation` to change how a pack appears in the resource-pack or world-creation data-pack editor. This works for packs with or without generation rules. Each `when` predicate must match. Later matching entries override the fields they supply. Use `self` or a logical pack ID with `available` or `edited_selected`. A `mod_loaded` predicate checks for an installed mod. Icon paths are relative to the pack root.
 
