@@ -3,7 +3,6 @@
 ## [Getting started](https://github.com/Crystal-Nest/cobweb/wiki/Getting-started)
 
 * [Add as a dependency](https://github.com/Crystal-Nest/cobweb/wiki/Getting-started#add-as-a-dependency)
-* [Add configuration capabilities](https://github.com/Crystal-Nest/cobweb/wiki/Getting-started#add-configuration-capabilities)
 
 ## [Unified Registration System](https://github.com/Crystal-Nest/cobweb/wiki/Registration)
 
@@ -17,8 +16,6 @@
 * [Custom registries](https://github.com/Crystal-Nest/cobweb/wiki/Registration#java-created-custom-registries)
 * [Native registry access](https://github.com/Crystal-Nest/cobweb/wiki/Registration#native-registry-access)
 * [Data-pack registries](https://github.com/Crystal-Nest/cobweb/wiki/Registration#data-pack-registries)
-
-## [Unified Configuration System](https://github.com/Crystal-Nest/cobweb/wiki/Configuration)
 
 ## [Resource packs](https://github.com/Crystal-Nest/cobweb/wiki/Resource-packs)
 
