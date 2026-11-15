@@ -262,6 +262,8 @@ A pack's `pack.mcmeta` can declare a logical ID, a version, and requirements on 
 
 In Java, use `PackReference.logical(Identifier)` for a logical ID or `PackReference.nativeId(String)` for the exact Minecraft repository ID. The factories return `PackReference.Logical` and `PackReference.Native` respectively, each with its own `id()` accessor. The same references work for requirements, queries, and Java exports. An observed `PackInfo` holds the native ID and the logical ID when available.
 
+For either kind of requirement, omit `version` to check presence only. Use `exact` for one version, or supply a lower bound (`min` or `min_exclusive`), an upper bound (`max` or `max_exclusive`), or both. Version checks use the active loader's rules.
+
 Declare both requirements during mod initialization:
 
 ```java
@@ -305,7 +307,19 @@ Use `PackQueries.client()` for live client asset observations and `PackQueries.f
 }
 ```
 
-At the root of a mod's resources, use `cobweb.requires.data_packs` or `cobweb.requires.asset_packs` to declare what that mod needs. The mod loader supplies the mod's identity and version, so owner-level `id` and `version` are invalid in the mod-root Cobweb section. The Java equivalent is `ModPackRequirements.declare(modId, packType, requirements...)`. Cobweb checks these requirements when Minecraft loads the relevant packs. A required pack must already be selected. Between dynamic packs, a requirement also orders the requiring pack after its dependency during generation.
+Between packs that generate resources, a requirement orders the requiring pack after its dependency during generation.
+
+A mod declares the packs it needs in its own root `pack.mcmeta`. Add `data_packs` or `asset_packs` under `cobweb.requires`. Cobweb checks the relevant list on each load and reload. Required packs must already be selected. The mod loader supplies the mod's identity and version. Use `id` and `version` only inside a requirement to identify and constrain its target pack.
+
+```json
+{
+  "cobweb": {
+    "requires": {
+      "data_packs": [{"id": "example:rules"}]
+    }
+  }
+}
+```
 
 Registrars accept `presentation(context -> ...)` for a partial title, description, or icon override. Use `PackQuestion.EDITED_SELECTED` to check the editor's proposed selection. `PackIcon.modResource` can read an icon from ordinary mod assets even while the pack is unselected. Leave fields unset in `PackPresentation.builder()` to keep their effective base values. Title and description setters accept either components or translation keys. `PackPresentations.refresh()` refreshes the active client editor without a resource reload.
 

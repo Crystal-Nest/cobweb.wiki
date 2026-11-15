@@ -14,6 +14,17 @@ Items:
 - `ItemUtils#getStringKey(Item)`  
   Returns the in-game ID of the given item as a string.
 
-## Platform model
+## Platform queries
 
-To prevent code duplication across various projects, Cobweb also provides enums for the [Environment](https://github.com/Crystal-Nest/cobweb/blob/master/common/src/main/java/it/crystalnest/cobweb/platform/model/Environment.java) and the [Platform](https://github.com/Crystal-Nest/cobweb/blob/master/common/src/main/java/it/crystalnest/cobweb/platform/model/Platform.java).
+Use `it.crystalnest.cobweb.api.platform.PlatformQueries` from common code on Fabric and NeoForge. The `Platform` and `Environment` enums are in `it.crystalnest.cobweb.platform.model`.
+
+| Method | Result |
+| --- | --- |
+| `loader()` | The active loader as a `Platform`. |
+| `environment()` | `Environment.DEVELOPMENT` or `Environment.PRODUCTION`. |
+| `isDevelopment()` | Whether the active loader reports a development environment. |
+| `isModLoaded(modId)` | Whether the mod is loaded in this game instance. |
+| `loadedModIds()` | A sorted, unmodifiable list of the IDs reported by the local loader. |
+| `modVersion(modId)` | The loader's version string, or an empty optional if the mod is absent. |
+
+Mod queries are available once the loader makes its mod list available during initialization.
