@@ -7,19 +7,18 @@ The Java API is organized under `it.crystalnest.cobweb.api.pack`.
 | Package | Types and responsibilities |
 | --- | --- |
 | `pack` | `DataPack`, `AssetPack`, and `ResourcePack` for pack registration. |
-| `pack.generation` | Callback registration, context and resource access, and server publication output. |
+| `pack.generation` | Callback registration, context, typed data and asset resource views, and server publication output. |
 | `pack.generation.input` | Input declarations and values captured at load start. |
-| `pack.generation.output` | Output declarations, resource kinds and lifetimes, and sound definitions. |
+| `pack.generation.output` | Output declarations, native asset resource kinds, resource lifetimes, and sound definitions. |
 | `pack.generation.lifecycle` | Phases, stages, load kinds, and load outcomes. |
 | `pack.dependency` | Pack and mod requirements and version constraints. |
-| `pack.presentation` | Pack titles, descriptions and icons in the selection editor. |
+| `pack.presentation` | Pack titles, descriptions, icons, and explicit refresh of the client pack editor. |
 | `pack.query` | Pack identity, activation policy, selection and priority queries, and exports. |
-| `pack.client` | Typed client asset helpers. |
 | `pack.selection` | Internal client and server selection hooks. |
 | `pack.command` | Internal client and server inspection export commands. |
 | `pack.delivery` | Internal server asset delivery and hosting. |
 
-Implementation helpers live beside the API for each feature. Treat types marked `@ApiStatus.Internal` as implementation details. Client-only entry points, such as `PackPresentations.refresh()`, require a client.
+Implementation helpers live beside the API for each feature. Treat types marked `@ApiStatus.Internal` as implementation details. Client-only entry points such as `AssetResourceKinds`, `GenerationContext.assets()`, and `PackPresentations.refresh()` require a client.
 
 Put bundled files under the pack's root:
 
