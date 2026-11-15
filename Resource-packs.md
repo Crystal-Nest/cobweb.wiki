@@ -124,7 +124,7 @@ Use `output.registryEntries(definition).put(id, value)` to produce an entry for 
 Use `ResourceKind.json(directory, codec, lifetime, deadline)` to reuse a custom JSON contract. Pass `kind.output()` to `Outputs.of(...)`, submit definitions with `output.put(kind, id, value)`, and read a winning definition with `context.resources().get(kind, id)`.
 On the client, `AssetResourceKinds` provides contracts for blockstates, item definitions, particles, atlases, and fonts. It can also submit a model produced by Minecraft's model generation API.
 
-Use `context.data()` for native registry lookups, tag membership, feature flags, structure NBT and completed recipe definitions. Use `context.assets()` for typed sprite and translation reads. A decoded sprite owns its native image and should be closed after use.
+Use `context.data()` for native registry lookups, prepared tag membership, feature flags, structure NBT, and completed recipe definitions. Use `context.assets()` for typed asset reads such as sprites, sounds, and translations. Use `context.resources()` for general file lookups and resource stacks. A decoded sprite owns its native image and should be closed after use.
 
 `AssetResourceKinds.putSprite` writes a PNG and its optional native animation metadata together. Replacing the sprite with a static one removes a previous helper-owned sidecar from this pack. A separately submitted raw sidecar retains its own precedence. Use `putSound` to include encoded Ogg audio and `putSoundDefinition` to contribute an event to the namespace's `sounds.json`. Each event is replaced as a complete definition, and different event names can be contributed independently.
 

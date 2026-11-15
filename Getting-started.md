@@ -74,7 +74,7 @@ Depending on the mod loader, you need to declare Cobweb dependency in different 
 <details> 
   <summary>Fabric</summary>
 
-  In your `fabric.mods.json` add the following dependency:
+  In your `fabric.mod.json` add the following dependency:
   ```json
   "depends": {
     "cobweb": "^${cobweb_version}"
