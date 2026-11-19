@@ -306,6 +306,16 @@ Use `PackQueries.client()` for live client asset observations and `PackQueries.f
 }
 ```
 
+Java requirements use the sealed `VersionRange` API. `Exact` stores one version, while `Interval` stores a lower and an upper bound. Named bound factories specify whether the endpoint itself is accepted:
+
+```java
+VersionRange exact = VersionRange.exact("1.2.3");
+VersionRange compatible = VersionRange.interval(VersionRange.Bound.inclusive("1.2.0"), VersionRange.Bound.exclusive("2.0.0"));
+VersionRange minimum = VersionRange.interval(VersionRange.Bound.inclusive("1.2.0"), null);
+```
+
+The compatible interval includes `1.2.0` and excludes `2.0.0`. A `null` endpoint means that side is unbounded; both endpoints cannot be absent. `Bound.Inclusion` represents `INCLUSIVE` or `EXCLUSIVE` when constructing a bound directly. Version comparison uses the active loader's rules for both mod and pack requirements. JSON requirements keep the same `exact`, `min`, `min_exclusive`, `max`, and `max_exclusive` fields; an exact version cannot be combined with interval bounds.
+
 Between packs that generate resources, a requirement orders the requiring pack after its dependency during generation.
 
 A mod declares the packs it needs in its own root `pack.mcmeta`. Add `data_packs` or `asset_packs` under `cobweb.requires`. Cobweb checks the relevant list on each load and reload. Required packs must already be selected. The mod loader supplies the mod's identity and version. Use `id` and `version` only inside a requirement to identify and constrain its target pack.
