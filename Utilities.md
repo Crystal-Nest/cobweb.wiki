@@ -16,15 +16,18 @@ Items:
 
 ## Platform queries
 
-Use `it.crystalnest.cobweb.api.platform.PlatformQueries` from common code on Fabric and NeoForge. The `Platform` and `Environment` enums are in `it.crystalnest.cobweb.platform.model`.
+Use `it.crystalnest.cobweb.api.platform.PlatformQueries` from common code on Fabric and NeoForge. The `Platform`, `PhysicalSide`, and `Environment` enums are in `it.crystalnest.cobweb.platform.model`.
 
 | Method | Result |
 | --- | --- |
 | `loader()` | The active loader as a `Platform`. |
+| `physicalSide()` | `PhysicalSide.CLIENT` or `PhysicalSide.DEDICATED_SERVER`. |
 | `environment()` | `Environment.DEVELOPMENT` or `Environment.PRODUCTION`. |
 | `isDevelopment()` | Whether the active loader reports a development environment. |
 | `isModLoaded(modId)` | Whether the mod is loaded in this game instance. |
 | `loadedModIds()` | A sorted, unmodifiable list of the IDs reported by the local loader. |
 | `modVersion(modId)` | The loader's version string, or an empty optional if the mod is absent. |
+
+The physical side describes which game process is running. An integrated server runs inside the Minecraft client, so `physicalSide()` also returns `PhysicalSide.CLIENT` on the integrated server thread in singleplayer. Use `Level#isClientSide()` when checking which logical side owns a level.
 
 Mod queries are available once the loader makes its mod list available during initialization.
