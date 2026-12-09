@@ -98,6 +98,35 @@ CobwebEntry<EntityType<Pig>> pet = entities.registerEntityType(
 
 The builder transformation is optional. Attributes, spawn rules, rendering and other entity setup remain separate responsibilities.
 
+### Client registries
+
+Minecraft 26.4 has a separate `minecraft:client_root` for registries such as entity renderers and menu screens. `CobwebRegistry.of(...)` and `create(...)` choose the root from the full `ResourceKey`. Call them with client registry keys from a Fabric `ClientModInitializer` or a NeoForge `@Mod` constructor restricted to `Dist.CLIENT`. Keep references to client registry keys and renderer classes inside client entry points and their client helpers. Client-root requests on a dedicated server are rejected.
+
+Use the shortcuts in `it.crystalnest.cobweb.api.registry.client.CobwebClientRegistry` to register renderers from the keyed type holders declared in common setup. This example assumes that `ModEntities.SIGNAL` and `ModBlockEntities.SIGNAL_BOX` hold types registered in the `example` namespace.
+
+```java
+var entityRenderers = CobwebClientRegistry.ofEntityRenderers("example");
+entityRenderers.registerRenderer(ModEntities.SIGNAL, SignalRenderer::new);
+
+var blockEntityRenderers = CobwebClientRegistry.ofBlockEntityRenderers("example");
+blockEntityRenderers.registerRenderer(ModBlockEntities.SIGNAL_BOX, SignalBoxRenderer::new);
+```
+
+Each shortcut uses the type holder's identifier without resolving its value, so it works before NeoForge binds that holder. The type must belong to the registrar's namespace. Each shortcut returns the same registrar as `CobwebRegistry.of(...)` with its corresponding key, `ClientRegistries.ENTITY_RENDERER` or `ClientRegistries.BLOCK_ENTITY_RENDERER`.
+
+To create a custom client registry, derive its key from `ClientRegistries.ROOT_REGISTRY_NAME`.
+
+```java
+ResourceKey<Registry<String>> palettes = ResourceKey.createRegistryKey(
+  ClientRegistries.ROOT_REGISTRY_NAME,
+  Identifier.fromNamespaceAndPath("example", "palette")
+);
+var paletteRegister = CobwebRegistry.create(palettes, "example");
+paletteRegister.register("warm", () -> "warm");
+```
+
+The creating registrar can return the native registry immediately through `registry()`. Fabric installs it during creation. NeoForge installs the same object through `NewClientRegistryEvent` and runs queued entry factories during the corresponding registration event. Other namespaces can obtain a registrar with `of(palettes, namespace)`. Client registries reject `Settings.sync(true)` because their IDs are local to the client.
+
 ### Data component types
 
 ```java

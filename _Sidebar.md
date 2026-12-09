@@ -8,6 +8,7 @@
 
 * [Items and blocks](https://github.com/Crystal-Nest/cobweb/wiki/Registration#items-and-blocks)
 * [Entity types](https://github.com/Crystal-Nest/cobweb/wiki/Registration#entity-types)
+* [Client registries](Registration.md#client-registries)
 * [Data component types](https://github.com/Crystal-Nest/cobweb/wiki/Registration#data-component-types)
 * [Potions](https://github.com/Crystal-Nest/cobweb/wiki/Registration#potions)
 * [Creative mode tabs](https://github.com/Crystal-Nest/cobweb/wiki/Registration#creative-mode-tabs)
