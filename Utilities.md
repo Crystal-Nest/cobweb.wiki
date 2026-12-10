@@ -31,3 +31,18 @@ Use `it.crystalnest.cobweb.api.platform.PlatformQueries` from common code on Fab
 The physical side describes which game process is running. An integrated server runs inside the Minecraft client, so `physicalSide()` also returns `PhysicalSide.CLIENT` on the integrated server thread in singleplayer. Use `Level#isClientSide()` when checking which logical side owns a level.
 
 Mod queries are available once the loader makes its mod list available during initialization.
+
+## Functional interfaces
+
+Use `QuadriFunction<T, U, V, W, R>` for callbacks that take four arguments and return a value. Call `apply` to run the callback, or use `andThen` to transform its result while keeping the same four inputs.
+
+```java
+import it.crystalnest.cobweb.api.function.QuadriFunction;
+import net.minecraft.resources.Identifier;
+
+QuadriFunction<String, String, String, String, Identifier> textureId =
+  (namespace, directory, name, extension) -> Identifier.fromNamespaceAndPath(namespace, directory + "/" + name + "." + extension);
+
+String id = textureId.andThen(Identifier::toString).apply("example", "textures/item", "gem", "png");
+// example:textures/item/gem.png
+```

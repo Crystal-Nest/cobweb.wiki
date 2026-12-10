@@ -29,3 +29,4 @@
 
 * [In-game ID retrival](https://github.com/Crystal-Nest/cobweb/wiki/Utilities#in-game-id-retrival)
 * [Platform queries](https://github.com/Crystal-Nest/cobweb/wiki/Utilities#platform-queries)
+* [Functional interfaces](https://github.com/Crystal-Nest/cobweb/wiki/Utilities#functional-interfaces)
