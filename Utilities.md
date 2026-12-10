@@ -34,7 +34,9 @@ Mod queries are available once the loader makes its mod list available during in
 
 ## Functional interfaces
 
-Use `QuadriFunction<T, U, V, W, R>` for callbacks that take four arguments and return a value. Call `apply` to run the callback, or use `andThen` to transform its result while keeping the same four inputs.
+Cobweb's `QuadriFunction<T, U, V, W, R>` is the four-argument counterpart of Java's `BiFunction`. Apache Commons Lang provides `TriFunction` for three-argument callbacks. [BiFunction Javadoc](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/function/BiFunction.html) · [TriFunction Javadoc](https://commons.apache.org/proper/commons-lang/apidocs/org/apache/commons/lang3/function/TriFunction.html)
+
+Call `apply` to run the callback, or use `andThen` to transform its result while keeping the same four inputs.
 
 ```java
 import it.crystalnest.cobweb.api.function.QuadriFunction;
